@@ -1,49 +1,51 @@
-// Authentication Controller
+import { NextFunction, Request, Response } from "express";
+import * as authService from "../services/authService";
+import { sendError, sendSuccess } from "../utils/responseHandler";
 
-import { Request, Response } from "express";
-import prisma from "../config/db";
-import bcrypt from "bcrypt";
-
-export const registerUser = async (req: Request, res: Response) => {
+export const registerUser = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
-    const { name, email, password } = req.body;
+    const { user, token } = await authService.registerUser(req.body);
 
-    // Validation
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        message: "Name, email, and password are required",
-      });
-    }
-
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      return res.status(400).json({
-        message: "User already exists",
-      });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPassword,
-        role: "user",
-      },
-    });
-
-    res.status(201).json({
-      message: "User created",
+    sendSuccess(res, 201, "User registered successfully", {
       user,
+      token,
     });
   } catch (error) {
-    console.error("Registration error:", error);
-    res.status(500).json({
-      message: "Server Error",
+    next(error);
+  }
+};
+
+export const loginUser = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { user, token } = await authService.loginUser(req.body);
+
+    sendSuccess(res, 200, "Login successful", {
+      user,
+      token,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const logoutUser = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    sendSuccess(res, 200, "Logout successful", {
+      message: "Clear the JWT token from the client to complete logout.",
+    });
+  } catch (error) {
+    next(error);
   }
 };

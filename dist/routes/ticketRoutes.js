@@ -1,0 +1,22 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const ticketController_1 = require("../controllers/ticketController");
+const authMiddleware_1 = require("../middleware/authMiddleware");
+const roleMiddleware_1 = require("../middleware/roleMiddleware");
+const router = express_1.default.Router();
+router.use(authMiddleware_1.authMiddleware);
+router.post("/", (0, roleMiddleware_1.authorizeRoles)("Customer", "SupportAgent", "Admin"), ticketController_1.createTicket);
+router.get("/", ticketController_1.getTickets);
+router.get("/:id", ticketController_1.getTicketById);
+router.patch("/:id", ticketController_1.updateTicket);
+router.delete("/:id", ticketController_1.deleteTicket);
+router.post("/:id/comments", ticketController_1.addComment);
+router.get("/:id/comments", ticketController_1.getTicketComments);
+router.patch("/:id/assign", (0, roleMiddleware_1.authorizeRoles)("Admin", "SupportAgent"), ticketController_1.assignTicket);
+router.patch("/:id/status", (0, roleMiddleware_1.authorizeRoles)("Admin", "SupportAgent"), ticketController_1.updateTicketStatus);
+router.patch("/:id/priority", (0, roleMiddleware_1.authorizeRoles)("Admin", "SupportAgent"), ticketController_1.updateTicketPriority);
+exports.default = router;
