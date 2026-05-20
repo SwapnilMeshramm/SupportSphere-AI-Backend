@@ -4,6 +4,7 @@ import {
   assignTicket,
   createTicket,
   deleteTicket,
+  getDashboardStats,
   getTicketById,
   getTicketComments,
   getTickets,
@@ -18,6 +19,11 @@ const router = express.Router();
 
 router.use(authMiddleware);
 
+router.get(
+  "/stats",
+  authorizeRoles("Admin", "SupportAgent"),
+  getDashboardStats,
+);
 router.post(
   "/",
   authorizeRoles("Customer", "SupportAgent", "Admin"),

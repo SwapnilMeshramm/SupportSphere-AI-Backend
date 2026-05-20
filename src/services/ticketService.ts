@@ -1,6 +1,11 @@
 import prisma from "../config/db";
 import { ApiError } from "../utils/apiError";
-import { JwtPayload, TicketPriority, TicketStatus, NotificationType } from "../types";
+import {
+  JwtPayload,
+  TicketPriority,
+  TicketStatus,
+  NotificationType,
+} from "../types";
 
 interface TicketCreatePayload {
   title: string;
@@ -296,6 +301,53 @@ export const addComment = async (
   }
 
   return comment;
+};
+
+export const getDashboardStats = async (user: JwtPayload) => {
+  // Only admins and support agents can see dashboard stats
+  if (!["Admin", "SupportAgent"].includes(user.role)) {
+    throw new ApiError(
+      403,
+      "Access denied. Dashboard stats are only available to support staff.",
+    );
+  }
+
+  const [totalTickets, openTickets, resolvedToday, activeAgents] =
+    await Promise.all([
+      // Total tickets count
+      prisma.ticket.count(),
+
+      // Open tickets count
+      prisma.ticket.count({
+        where: { status: "Open" },
+      }),
+
+      // Resolved today count
+      prisma.ticket.count({
+        where: {
+          status: "Resolved",
+          updatedAt: {
+            gte: new Date(new Date().setHours(0, 0, 0, 0)), // Start of today
+          },
+        },
+      }),
+
+      // Active agents count (users with SupportAgent or Admin role)
+      prisma.user.count({
+        where: {
+          role: {
+            in: ["SupportAgent", "Admin"],
+          },
+        },
+      }),
+    ]);
+
+  return {
+    totalTickets,
+    openTickets,
+    resolvedToday,
+    activeAgents,
+  };
 };
 
 export const getTicketComments = async (user: JwtPayload, ticketId: number) => {

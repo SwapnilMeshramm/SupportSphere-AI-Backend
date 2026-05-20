@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getTicketComments = exports.addComment = exports.updateTicketPriority = exports.updateTicketStatus = exports.assignTicket = exports.deleteTicket = exports.updateTicket = exports.getTicketById = exports.getTickets = exports.createTicket = void 0;
+exports.getTicketComments = exports.getDashboardStats = exports.addComment = exports.updateTicketPriority = exports.updateTicketStatus = exports.assignTicket = exports.deleteTicket = exports.updateTicket = exports.getTicketById = exports.getTickets = exports.createTicket = void 0;
 const db_1 = __importDefault(require("../config/db"));
 const apiError_1 = require("../utils/apiError");
 const checkTicketAccess = async (user, ticketId) => {
@@ -169,6 +169,44 @@ const addComment = async (user, ticketId, content) => {
     return comment;
 };
 exports.addComment = addComment;
+const getDashboardStats = async (user) => {
+    // Only admins and support agents can see dashboard stats
+    if (!["Admin", "SupportAgent"].includes(user.role)) {
+        throw new apiError_1.ApiError(403, "Access denied. Dashboard stats are only available to support staff.");
+    }
+    const [totalTickets, openTickets, resolvedToday, activeAgents] = await Promise.all([
+        // Total tickets count
+        db_1.default.ticket.count(),
+        // Open tickets count
+        db_1.default.ticket.count({
+            where: { status: "Open" },
+        }),
+        // Resolved today count
+        db_1.default.ticket.count({
+            where: {
+                status: "Resolved",
+                updatedAt: {
+                    gte: new Date(new Date().setHours(0, 0, 0, 0)), // Start of today
+                },
+            },
+        }),
+        // Active agents count (users with SupportAgent or Admin role)
+        db_1.default.user.count({
+            where: {
+                role: {
+                    in: ["SupportAgent", "Admin"],
+                },
+            },
+        }),
+    ]);
+    return {
+        totalTickets,
+        openTickets,
+        resolvedToday,
+        activeAgents,
+    };
+};
+exports.getDashboardStats = getDashboardStats;
 const getTicketComments = async (user, ticketId) => {
     await checkTicketAccess(user, ticketId);
     return db_1.default.comment.findMany({

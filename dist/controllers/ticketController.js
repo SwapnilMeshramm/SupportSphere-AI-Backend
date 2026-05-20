@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateTicketPriority = exports.updateTicketStatus = exports.assignTicket = exports.getTicketComments = exports.addComment = exports.deleteTicket = exports.updateTicket = exports.getTicketById = exports.getTickets = exports.createTicket = void 0;
+exports.getDashboardStats = exports.updateTicketPriority = exports.updateTicketStatus = exports.assignTicket = exports.getTicketComments = exports.addComment = exports.deleteTicket = exports.updateTicket = exports.getTicketById = exports.getTickets = exports.createTicket = void 0;
 const ticketService = __importStar(require("../services/ticketService"));
 const responseHandler_1 = require("../utils/responseHandler");
 const createTicket = async (req, res, next) => {
@@ -136,3 +136,13 @@ const updateTicketPriority = async (req, res, next) => {
     }
 };
 exports.updateTicketPriority = updateTicketPriority;
+const getDashboardStats = async (req, res, next) => {
+    try {
+        const stats = await ticketService.getDashboardStats(req.user);
+        (0, responseHandler_1.sendSuccess)(res, 200, "Dashboard stats retrieved successfully", { stats });
+    }
+    catch (error) {
+        next(error);
+    }
+};
+exports.getDashboardStats = getDashboardStats;

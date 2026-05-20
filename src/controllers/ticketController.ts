@@ -158,3 +158,16 @@ export const updateTicketPriority = async (
     next(error);
   }
 };
+
+export const getDashboardStats = async (
+  req: RequestWithUser,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const stats = await ticketService.getDashboardStats(req.user!);
+    sendSuccess(res, 200, "Dashboard stats retrieved successfully", { stats });
+  } catch (error) {
+    next(error);
+  }
+};

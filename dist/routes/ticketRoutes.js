@@ -9,6 +9,7 @@ const authMiddleware_1 = require("../middleware/authMiddleware");
 const roleMiddleware_1 = require("../middleware/roleMiddleware");
 const router = express_1.default.Router();
 router.use(authMiddleware_1.authMiddleware);
+router.get("/stats", (0, roleMiddleware_1.authorizeRoles)("Admin", "SupportAgent"), ticketController_1.getDashboardStats);
 router.post("/", (0, roleMiddleware_1.authorizeRoles)("Customer", "SupportAgent", "Admin"), ticketController_1.createTicket);
 router.get("/", ticketController_1.getTickets);
 router.get("/:id", ticketController_1.getTicketById);
