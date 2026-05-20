@@ -7,7 +7,9 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate --schema src/prisma/schema.prisma",
-    "prisma:migrate": "prisma migrate dev --schema src/prisma/schema.prisma --name init"
+    "prisma:migrate": "prisma migrate dev --schema src/prisma/schema.prisma --name init",
+    "seed": "ts-node prisma/seed.ts",
+    "create-admin": "ts-node scripts/createAdmin.ts"
   },
   "keywords": [
     "support",
@@ -41,5 +43,8 @@
     "prisma": "^7.8.0",
     "ts-node-dev": "^2.0.0",
     "typescript": "^6.0.3"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
   }
 }

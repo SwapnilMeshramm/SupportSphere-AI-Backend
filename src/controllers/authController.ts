@@ -49,3 +49,20 @@ export const logoutUser = async (
     next(error);
   }
 };
+
+export const createAdmin = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { user, token } = await authService.createAdmin(req.body);
+
+    sendSuccess(res, 201, "Admin account created successfully", {
+      user,
+      token,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
